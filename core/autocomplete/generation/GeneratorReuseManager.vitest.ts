@@ -109,6 +109,33 @@ describe("GeneratorReuseManager", () => {
     expect(newGenerator).toHaveBeenCalledTimes(1);
   });
 
+  test("does not reuse a generator from a different prompt scope", async () => {
+    const firstGenerator = createMockGenerator(["llo"]);
+    const secondGenerator = createMockGenerator(["new"]);
+
+    for await (const _ of reuseManager.getGenerator(
+      "he",
+      firstGenerator,
+      true,
+      "model-a\0file-a\0context-a\0suffix-a",
+    )) {
+      // Drain the first request.
+    }
+
+    const output: string[] = [];
+    for await (const chunk of reuseManager.getGenerator(
+      "hello",
+      secondGenerator,
+      true,
+      "model-b\0file-a\0context-a\0suffix-a",
+    )) {
+      output.push(chunk);
+    }
+
+    expect(output).toEqual(["new"]);
+    expect(secondGenerator).toHaveBeenCalledTimes(1);
+  });
+
   test("handles multiline=false by stopping at newline", async () => {
     const data = ["first line\n", "second line"];
     const newGenerator = createMockGenerator(data);

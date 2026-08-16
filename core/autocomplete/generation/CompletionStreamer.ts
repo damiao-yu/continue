@@ -22,6 +22,7 @@ export class CompletionStreamer {
     multiline: boolean,
     completionOptions: Partial<CompletionOptions> | undefined,
     helper: HelperVars,
+    reuseScope: string,
   ) {
     // Full stop means to stop the LLM's generation, instead of just truncating the displayed completion
     const fullStop = () =>
@@ -52,6 +53,7 @@ export class CompletionStreamer {
           : generator;
       },
       multiline,
+      reuseScope,
     );
 
     // LLM

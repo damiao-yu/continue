@@ -340,6 +340,12 @@ export class FimConfigService {
 
     const options: LLMOptions = {
       ...model,
+      contextLength:
+        model.contextLength ??
+        (model.provider === "deepseek" &&
+        model.model.toLowerCase().startsWith("deepseek-v4")
+          ? 1_000_000
+          : undefined),
       title: model.name,
       uniqueId: this.uniqueId,
       logger: this.llmLogger,

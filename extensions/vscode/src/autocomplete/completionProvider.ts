@@ -19,7 +19,6 @@ import {
 import { VsCodeIde } from "../VsCodeIde";
 import { getDefinitionsFromLsp } from "./lsp";
 import { RecentlyEditedTracker } from "./recentlyEdited";
-import { RecentlyVisitedRangesService } from "./RecentlyVisitedRangesService";
 import {
   getStatusBarStatus,
   setupStatusBar,
@@ -32,7 +31,6 @@ export class ContinueCompletionProvider
 {
   private readonly completionProvider: CompletionProvider;
 
-  readonly recentlyVisitedRanges: RecentlyVisitedRangesService;
   readonly recentlyEditedTracker: RecentlyEditedTracker;
 
   _lastShownCompletion: AutocompleteOutcome | undefined;
@@ -44,7 +42,6 @@ export class ContinueCompletionProvider
     private readonly ide: VsCodeIde,
   ) {
     this.recentlyEditedTracker = new RecentlyEditedTracker(ide.ideUtils);
-    this.recentlyVisitedRanges = new RecentlyVisitedRangesService(ide);
     this.completionProvider = new CompletionProvider(
       configProvider,
       ide.asCoreIde(),
@@ -64,8 +61,8 @@ export class ContinueCompletionProvider
 
   dispose(): void {
     this.cancel();
-    this.recentlyVisitedRanges.dispose();
     this.recentlyEditedTracker.dispose();
+    this.completionProvider.dispose();
   }
 
   private async onError(error: unknown): Promise<void> {
@@ -167,7 +164,6 @@ export class ContinueCompletionProvider
         manuallyPassFileContents,
         selectedCompletionInfo,
         isUntitledFile: document.isUntitled,
-        recentlyVisitedRanges: this.recentlyVisitedRanges.getSnippets(),
         recentlyEditedRanges:
           await this.recentlyEditedTracker.getRecentlyEditedRanges(),
       };
@@ -191,7 +187,11 @@ export class ContinueCompletionProvider
       logContinueInfo(
         `Autocomplete completed: trigger=${wasManuallyTriggered ? "manual" : "automatic"} ` +
           `provider=${outcome.modelProvider} model=${outcome.modelName} ` +
-          `lines=${outcome.numLines} duration=${outcome.time}ms cacheHit=${outcome.cacheHit}`,
+          `lines=${outcome.numLines} duration=${outcome.time}ms ` +
+          `cacheHit=${outcome.cacheHit}${outcome.cacheHitType ? `:${outcome.cacheHitType}` : ""} ` +
+          `promptTokens=${outcome.promptStats?.totalTokens ?? "unknown"} ` +
+          `repoTokens=${outcome.promptStats?.repositoryTokens ?? "unknown"} ` +
+          `contextSources=${JSON.stringify(outcome.promptStats?.sources ?? {})}`,
       );
 
       if (selectedCompletionInfo) {

@@ -56,7 +56,7 @@ describe("FIM-only VS Code manifest", () => {
       "utf8",
     );
 
-    expect(prepackage).toContain('"out/Release/node_sqlite3.node"');
+    expect(prepackage).not.toContain("node_sqlite3.node");
     expect(prepackage).not.toContain('"out/build"');
   });
 });

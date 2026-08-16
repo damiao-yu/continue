@@ -99,18 +99,4 @@ copyFile(
   path.join(coreDirectory, "vendor/tree-sitter.wasm"),
   path.join(extensionDirectory, "out/tree-sitter.wasm"),
 );
-copyFile(
-  path.join(
-    coreDirectory,
-    "node_modules/sqlite3/build/Release/node_sqlite3.node",
-  ),
-  path.join(extensionDirectory, "out/Release/node_sqlite3.node"),
-);
-
-if (
-  !fs.existsSync(path.join(extensionDirectory, "out/Release/node_sqlite3.node"))
-) {
-  throw new Error("SQLite native binding was not staged for the VSIX");
-}
-
 console.log("Continue FIM prepackage complete");

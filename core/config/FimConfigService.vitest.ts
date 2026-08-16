@@ -134,4 +134,20 @@ describe("FimConfigService", () => {
       (await service.loadConfig()).config?.modelsByRole.autocomplete,
     ).toEqual([]);
   });
+
+  it("uses the DeepSeek V4 1M context window unless explicitly overridden", async () => {
+    const { service } = createService({
+      schema: "fim-v1",
+      models: [
+        {
+          name: "deepseek",
+          provider: "deepseek",
+          model: "deepseek-v4-flash",
+          apiKey: "test-key",
+        },
+      ],
+    });
+    await service.initialize();
+    expect(service.getSelectedModel()?.contextLength).toBe(1_000_000);
+  });
 });

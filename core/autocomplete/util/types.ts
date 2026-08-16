@@ -1,5 +1,4 @@
 import { Position, Range, RangeInFile, TabAutocompleteOptions } from "../..";
-import { AutocompleteCodeSnippet } from "../snippets/types";
 
 export type RecentlyEditedRange = RangeInFile & {
   timestamp: number;
@@ -12,7 +11,6 @@ export interface AutocompleteInput {
   completionId: string;
   filepath: string;
   pos: Position;
-  recentlyVisitedRanges: AutocompleteCodeSnippet[];
   recentlyEditedRanges: RecentlyEditedRange[];
   // Used for notebook files
   manuallyPassFileContents?: string;
@@ -36,6 +34,15 @@ export interface AutocompleteOutcome extends TabAutocompleteOptions {
   modelName: string;
   completionOptions: any;
   cacheHit: boolean;
+  cacheHitType?: "exact" | "typed-through";
+  promptStats?: {
+    version: string;
+    totalTokens: number;
+    prefixTokens: number;
+    suffixTokens: number;
+    repositoryTokens: number;
+    sources: Record<string, number>;
+  };
   numLines: number;
   filepath: string;
   gitRepo?: string;

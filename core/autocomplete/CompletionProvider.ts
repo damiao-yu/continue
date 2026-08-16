@@ -10,16 +10,17 @@ import { BracketMatchingService } from "./filtering/BracketMatchingService.js";
 import { CompletionStreamer } from "./generation/CompletionStreamer.js";
 import { postprocessCompletion } from "./postprocessing/index.js";
 import { shouldPrefilter } from "./prefiltering/index.js";
-import { getAllSnippetsWithoutRace } from "./snippets/index.js";
-import { renderPromptWithTokenLimit } from "./templating/index.js";
+import { ContextCollector } from "./prompt/ContextCollector.js";
+import { buildFimPrompt } from "./prompt/FimPromptBuilder.js";
+import {
+  CompletionCacheScope,
+  MemoryCompletionCache,
+} from "./prompt/MemoryCompletionCache.js";
 import { GetLspDefinitionsFunction } from "./types.js";
 import { AutocompleteDebouncer } from "./util/AutocompleteDebouncer.js";
 import { AutocompleteLoggingService } from "./util/AutocompleteLoggingService.js";
-import AutocompleteLruCache from "./util/AutocompleteLruCache.js";
 import { HelperVars } from "./util/HelperVars.js";
 import { AutocompleteInput, AutocompleteOutcome } from "./util/types.js";
-
-const autocompleteCachePromise = AutocompleteLruCache.get();
 
 export interface AutocompleteConfigProvider {
   loadConfig(): Promise<{
@@ -41,13 +42,15 @@ const ERRORS_TO_IGNORE = [
 ];
 
 export class CompletionProvider {
-  private autocompleteCache?: AutocompleteLruCache;
+  private readonly autocompleteCache = new MemoryCompletionCache();
+  private cacheConfiguration?: string;
   public errorsShown: Set<string> = new Set();
   private bracketMatchingService = new BracketMatchingService();
   private debouncer = new AutocompleteDebouncer();
   private completionStreamer: CompletionStreamer;
   private loggingService = new AutocompleteLoggingService();
   private contextRetrievalService: ContextRetrievalService;
+  private contextCollector: ContextCollector;
 
   constructor(
     private readonly configHandler: AutocompleteConfigProvider,
@@ -58,22 +61,11 @@ export class CompletionProvider {
   ) {
     this.completionStreamer = new CompletionStreamer(this.onError.bind(this));
     this.contextRetrievalService = new ContextRetrievalService(this.ide);
-    void this.initCache();
-  }
-
-  private async initCache() {
-    try {
-      this.autocompleteCache = await autocompleteCachePromise;
-    } catch (e) {
-      console.error("Failed to initialize autocomplete cache:", e);
-    }
-  }
-
-  private async getCache(): Promise<AutocompleteLruCache> {
-    if (!this.autocompleteCache) {
-      this.autocompleteCache = await autocompleteCachePromise;
-    }
-    return this.autocompleteCache;
+    this.contextCollector = new ContextCollector(
+      this.ide,
+      this.contextRetrievalService,
+      this.getDefinitionsFromLsp,
+    );
   }
 
   private async _prepareLlm(): Promise<ILLM | undefined> {
@@ -207,34 +199,57 @@ export class CompletionProvider {
         return undefined;
       }
 
-      const [snippetPayload, workspaceDirs] = await Promise.all([
-        getAllSnippetsWithoutRace({
-          helper,
-          ide: this.ide,
-          getDefinitionsFromLsp: this.getDefinitionsFromLsp,
-          contextRetrievalService: this.contextRetrievalService,
-        }),
+      const [candidates, workspaceDirs] = await Promise.all([
+        this.contextCollector.collect(helper),
         this.ide.getWorkspaceDirs(),
       ]);
 
-      const { prompt, prefix, suffix, completionOptions } =
-        renderPromptWithTokenLimit({
-          snippetPayload,
-          workspaceDirs,
-          helper,
-          llm,
-        });
+      const built = buildFimPrompt({ helper, llm, candidates, workspaceDirs });
+      const { prefix, suffix, fallbackPrompt, contextFingerprint, stats } =
+        built.prompt;
+      const completionOptions = built.completionOptions;
+
+      const cacheConfiguration = `${llm.underlyingProviderName}\0${llm.model}\0${JSON.stringify(
+        {
+          autocomplete: options,
+          completion: llm.completionOptions,
+        },
+      )}`;
+      if (
+        this.cacheConfiguration !== undefined &&
+        this.cacheConfiguration !== cacheConfiguration
+      ) {
+        this.autocompleteCache.clear();
+      }
+      this.cacheConfiguration = cacheConfiguration;
+      const cacheScope: CompletionCacheScope = {
+        promptVersion: built.prompt.version,
+        provider: llm.underlyingProviderName,
+        model: llm.model,
+        filepath: helper.filepath,
+        contextFingerprint,
+        suffix,
+      };
+      const generationScope = [
+        cacheScope.promptVersion,
+        cacheScope.provider,
+        cacheScope.model,
+        cacheScope.filepath,
+        cacheScope.contextFingerprint,
+        cacheScope.suffix,
+      ].join("\0");
 
       // Completion
       let completion: string | undefined = "";
-      const cache = await this.getCache();
-      const cachedCompletion = helper.options.useCache
-        ? await cache.get(helper.prunedPrefix)
+      const cached = helper.options.useCache
+        ? this.autocompleteCache.get(cacheScope, prefix)
         : undefined;
       let cacheHit = false;
-      if (cachedCompletion) {
+      let cacheHitType: "exact" | "typed-through" | undefined;
+      if (cached) {
         cacheHit = true;
-        completion = cachedCompletion;
+        cacheHitType = cached.kind;
+        completion = cached.completion;
       } else {
         const multiline =
           !helper.options.transform || shouldCompleteMultiline(helper);
@@ -245,10 +260,11 @@ export class CompletionProvider {
             llm,
             prefix,
             suffix,
-            prompt,
+            fallbackPrompt,
             multiline,
             completionOptions,
             helper,
+            generationScope,
           );
 
         for await (const update of completionStream) {
@@ -263,8 +279,8 @@ export class CompletionProvider {
         const processedCompletion = helper.options.transform
           ? postprocessCompletion({
               completion,
-              prefix: helper.prunedPrefix,
-              suffix: helper.prunedSuffix,
+              prefix: helper.fullPrefix,
+              suffix: helper.fullSuffix,
               llm,
             })
           : completion;
@@ -281,11 +297,16 @@ export class CompletionProvider {
         completion,
         prefix,
         suffix,
-        prompt,
+        prompt: fallbackPrompt,
         modelProvider: llm.underlyingProviderName,
         modelName: llm.model,
         completionOptions,
         cacheHit,
+        cacheHitType,
+        promptStats: {
+          version: built.prompt.version,
+          ...stats,
+        },
         filepath: helper.filepath,
         numLines: completion.split("\n").length,
         completionId: helper.input.completionId,
@@ -300,9 +321,7 @@ export class CompletionProvider {
       }
 
       if (!outcome.cacheHit && helper.options.useCache) {
-        void cache
-          .put(outcome.prefix, outcome.completion)
-          .catch((e) => console.warn(`Failed to save to cache: ${e.message}`));
+        this.autocompleteCache.put(cacheScope, prefix, outcome.completion);
       }
 
       const ideType = (await this.ide.getIdeInfo()).ideType;
@@ -318,9 +337,7 @@ export class CompletionProvider {
     }
   }
 
-  public async dispose() {
-    if (this.autocompleteCache) {
-      await this.autocompleteCache.close();
-    }
+  public dispose() {
+    this.autocompleteCache.clear();
   }
 }

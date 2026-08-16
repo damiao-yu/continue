@@ -17,11 +17,14 @@ export function getStopTokens(
   completionOptions: Partial<CompletionOptions> | undefined,
   lang: AutocompleteLanguageInfo,
   model: string,
+  provider?: string,
 ): string[] {
   const stopTokens = [
     ...(completionOptions?.stop || []),
     // ...multilineStops,
-    ...commonStops,
+    ...(provider === "deepseek"
+      ? commonStops.filter((stop) => stop !== SRC_DIRECTORY)
+      : commonStops),
     ...(model.toLowerCase().includes("starcoder2")
       ? STARCODER2_T_ARTIFACTS
       : []),
