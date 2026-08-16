@@ -50,7 +50,7 @@ describe("FIM-only VS Code manifest", () => {
     }
   });
 
-  it("stages SQLite in a runtime bindings lookup directory", () => {
+  it("does not stage SQLite native bindings", () => {
     const prepackage = fs.readFileSync(
       path.join(__dirname, "scripts/prepackage.js"),
       "utf8",
