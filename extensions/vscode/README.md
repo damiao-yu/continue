@@ -26,4 +26,4 @@ Enable `continueFim.enableConsole` only when prompt and response capture is acce
 
 ## License
 
-Apache-2.0
+Continue FIM is licensed under Apache-2.0 and derived from [Continue](https://github.com/continuedev/continue). The distributed VSIX includes the original license and attribution notices.

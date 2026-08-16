@@ -9,6 +9,14 @@
   ],
   "qna": false,
   "license": "Apache-2.0",
+  "homepage": "https://github.com/damiao-yu/continue-fim#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/damiao-yu/continue-fim.git"
+  },
+  "bugs": {
+    "url": "https://github.com/damiao-yu/continue-fim/issues"
+  },
   "displayName": "Continue FIM",
   "pricing": "Free",
   "description": "Private, provider-agnostic FIM inline code completion for VS Code.",

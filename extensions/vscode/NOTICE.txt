@@ -1,0 +1,11 @@
+Continue FIM
+
+Copyright 2023 Continue Dev, Inc.
+
+This product is derived from Continue:
+https://github.com/continuedev/continue
+
+The original work has been modified for the Continue FIM project:
+https://github.com/damiao-yu/continue-fim
+
+This NOTICE is informational and does not modify the Apache License, Version 2.0.

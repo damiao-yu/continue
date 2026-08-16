@@ -53,7 +53,7 @@ npm run build
 npm run package
 ```
 
-`npm run package` writes a VSIX under `extensions/vscode/build/`. The package includes the two Webview entry points, the FIM extension bundle, SQLite autocomplete cache binding, Tree-sitter runtime, and Tree-sitter language parsers. It excludes ONNX Runtime, LanceDB, embedding models, CLI, IntelliJ, Chat GUI assets, and documentation sites.
+`npm run package` writes a VSIX under `extensions/vscode/build/`. The package includes the two Webview entry points, the FIM extension bundle, the in-memory completion cache, the Tree-sitter runtime, and Tree-sitter language parsers. It excludes SQLite, ONNX Runtime, LanceDB, embedding models, CLI, IntelliJ, Chat GUI assets, and documentation sites.
 
 ## Repository layout
 
@@ -66,4 +66,4 @@ npm run package
 
 ## License
 
-Apache-2.0
+Continue FIM is licensed under Apache-2.0. It is derived from [Continue](https://github.com/continuedev/continue); the original copyright and attribution are retained in [LICENSE](LICENSE) and [NOTICE](NOTICE).

@@ -1,16 +1,12 @@
 # Security Policy
 
-## Reporting a Vulnerability
+## Report a vulnerability
 
-If you discover a security vulnerability, please do not open a public issue. Instead, please report it by emailing security@continue.dev. We will be highly responsive to all security concerns and ask that you give us sufficient time to investigate and address the vulnerability before disclosing it publicly.
+Do not open a public issue for a suspected vulnerability. Use a [private GitHub security advisory](https://github.com/damiao-yu/continue-fim/security/advisories/new) and include:
 
-Please include the following details in your report:
+- affected version and operating system
+- reproduction steps or a proof of concept
+- expected impact
+- suggested mitigation, if known
 
-- A description of the vulnerability
-- Steps to reproduce the issue
-- Your assessment of the potential impact
-- Any possible mitigations
-
-## Contact
-
-For any other questions or concerns related to security, please contact us at security@continue.dev.
+Remove API keys and source code that are not required to reproduce the issue.
