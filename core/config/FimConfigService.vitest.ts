@@ -150,4 +150,48 @@ describe("FimConfigService", () => {
     await service.initialize();
     expect(service.getSelectedModel()?.contextLength).toBe(1_000_000);
   });
+
+  it("passes explicit context and completion settings to the provider", async () => {
+    const { service } = createService({
+      schema: "fim-v1",
+      models: [
+        {
+          name: "deepseek",
+          provider: "deepseek",
+          model: "deepseek-coder",
+          apiKey: "test-key",
+          contextLength: 128_000,
+          completionOptions: {
+            temperature: 0,
+            maxTokens: 256,
+          },
+        },
+      ],
+    });
+    await service.initialize();
+
+    const model = service.getSelectedModel();
+    expect(model?.contextLength).toBe(128_000);
+    expect(model?.completionOptions.temperature).toBe(0);
+    expect(model?.completionOptions.maxTokens).toBe(256);
+  });
+
+  it("rejects invalid context lengths", async () => {
+    const { service } = createService({
+      schema: "fim-v1",
+      models: [
+        {
+          name: "invalid",
+          provider: "deepseek",
+          model: "deepseek-coder",
+          contextLength: 0,
+        },
+      ],
+    });
+    await service.initialize();
+
+    expect(service.getSnapshot().errors[0]).toContain(
+      "contextLength must be a positive integer",
+    );
+  });
 });

@@ -30,6 +30,13 @@ export class FimSidebarWebviewViewProvider
     this.webview = undefined;
   }
 
+  async openConfig(): Promise<void> {
+    const document = await vscode.workspace.openTextDocument(
+      vscode.Uri.file(this.configService.configPath),
+    );
+    await vscode.window.showTextDocument(document);
+  }
+
   resolveWebviewView(webviewView: vscode.WebviewView): void {
     this.webview = webviewView.webview;
     this.webview.options = {
@@ -68,10 +75,7 @@ export class FimSidebarWebviewViewProvider
           await this.configService.selectModel(message.name);
           break;
         case "openConfig": {
-          const document = await vscode.workspace.openTextDocument(
-            vscode.Uri.file(this.configService.configPath),
-          );
-          await vscode.window.showTextDocument(document);
+          await this.openConfig();
           break;
         }
         case "fetchProviderModels": {

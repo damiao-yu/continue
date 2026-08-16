@@ -64,7 +64,7 @@ export class FimExtension implements vscode.Disposable {
     );
 
     const extension = new FimExtension(configService, battery);
-    extension.registerCommands(context, completionProvider, consoleView);
+    extension.registerCommands(context, completionProvider, consoleView, sidebar);
 
     const enabled =
       vscode.workspace
@@ -111,6 +111,7 @@ export class FimExtension implements vscode.Disposable {
     context: vscode.ExtensionContext,
     completionProvider: ContinueCompletionProvider,
     consoleView: ContinueConsoleWebviewViewProvider,
+    sidebar: FimSidebarWebviewViewProvider,
   ): void {
     const register = (name: string, callback: (...args: any[]) => unknown) => {
       context.subscriptions.push(
@@ -140,9 +141,7 @@ export class FimExtension implements vscode.Disposable {
     });
 
     register("continueFim.openConfigPage", async () => {
-      await vscode.commands.executeCommand(
-        "workbench.view.extension.continueFim",
-      );
+      await sidebar.openConfig();
     });
 
     register("continueFim.clearConsole", () => consoleView.clearLog());

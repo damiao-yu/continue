@@ -19,6 +19,7 @@ export interface FimModelConfig {
   model: string;
   apiKey?: string;
   apiBase?: string;
+  contextLength?: number;
   completionOptions?: Record<string, unknown>;
   autocompleteOptions?: Record<string, unknown>;
   requestOptions?: RequestOptions;
@@ -271,6 +272,16 @@ export class FimConfigService {
         if (model[key] !== undefined && typeof model[key] !== "string") {
           throw new Error(`models[${index}].${key} must be a string.`);
         }
+      }
+      if (
+        model.contextLength !== undefined &&
+        (typeof model.contextLength !== "number" ||
+          !Number.isInteger(model.contextLength) ||
+          model.contextLength <= 0)
+      ) {
+        throw new Error(
+          `models[${index}].contextLength must be a positive integer.`,
+        );
       }
       for (const key of [
         "completionOptions",
