@@ -1,0 +1,32 @@
+name: FIM CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev/fim-only]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.20.1
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix packages/config-types
+      - run: npm ci --prefix packages/fetch
+      - run: npm ci --prefix packages/llm-info
+      - run: npm ci --prefix packages/openai-adapters
+      - run: npm ci --prefix core
+      - run: npm ci --prefix gui
+      - run: npm ci --prefix extensions/vscode
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: continue-fim-vsix
+          path: extensions/vscode/build/*.vsix

@@ -1,0 +1,186 @@
+{
+  "name": "continue-fim",
+  "icon": "media/icon.png",
+  "author": "Continue FIM contributors",
+  "version": "2.0.1",
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "qna": false,
+  "license": "Apache-2.0",
+  "displayName": "Continue FIM",
+  "pricing": "Free",
+  "description": "Private, provider-agnostic FIM inline code completion for VS Code.",
+  "publisher": "fim-local",
+  "engines": {
+    "vscode": "^1.70.0",
+    "node": ">=20.20.1"
+  },
+  "engine-strict": true,
+  "galleryBanner": {
+    "color": "#1E1E1E",
+    "theme": "dark"
+  },
+  "categories": [
+    "AI",
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "copilot",
+    "autocomplete",
+    "fim",
+    "code completion",
+    "ai"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:continueFim.modelsView",
+    "onView:continueFim.consoleView"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Continue FIM",
+      "properties": {
+        "continueFim.enableTabAutocomplete": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable FIM inline code completion."
+        },
+        "continueFim.pauseTabAutocompleteOnBattery": {
+          "type": "boolean",
+          "default": false,
+          "description": "Pause FIM autocomplete while running on battery."
+        },
+        "continueFim.enableConsole": {
+          "type": "boolean",
+          "default": false,
+          "description": "Capture model prompts and responses in the Continue Console."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "continueFim.openConfigPage",
+        "category": "Continue FIM",
+        "title": "Open Model Settings",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "continueFim.toggleTabAutocompleteEnabled",
+        "category": "Continue FIM",
+        "title": "Toggle Autocomplete"
+      },
+      {
+        "command": "continueFim.forceAutocomplete",
+        "category": "Continue FIM",
+        "title": "Force Autocomplete"
+      },
+      {
+        "command": "continueFim.clearConsole",
+        "category": "Continue FIM",
+        "title": "Clear Console",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "continueFim.openTabAutocompleteConfigMenu",
+        "category": "Continue FIM",
+        "title": "Autocomplete Menu"
+      },
+      {
+        "command": "continueFim.logAutocompleteOutcome",
+        "category": "Continue FIM",
+        "title": "Record Autocomplete Acceptance",
+        "enablement": "false"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "continueFim.toggleTabAutocompleteEnabled",
+        "mac": "cmd+k cmd+a",
+        "key": "ctrl+k ctrl+a",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "continueFim.forceAutocomplete",
+        "key": "ctrl+alt+space",
+        "mac": "cmd+alt+space",
+        "when": "editorTextFocus && !editorHasSelection && !editorReadOnly && !inSnippetMode"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "continueFim",
+          "title": "Continue FIM",
+          "icon": "media/sidebar-icon.png"
+        }
+      ],
+      "panel": [
+        {
+          "id": "continueFimConsole",
+          "title": "Continue FIM Console",
+          "icon": "$(window)"
+        }
+      ]
+    },
+    "views": {
+      "continueFim": [
+        {
+          "type": "webview",
+          "id": "continueFim.modelsView",
+          "name": "Models",
+          "visibility": "visible"
+        }
+      ],
+      "continueFimConsole": [
+        {
+          "type": "webview",
+          "id": "continueFim.consoleView",
+          "name": "FIM Log",
+          "when": "config.continueFim.enableConsole"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "continueFim.openConfigPage",
+          "group": "navigation@1",
+          "when": "view == continueFim.modelsView"
+        },
+        {
+          "command": "continueFim.clearConsole",
+          "group": "navigation@1",
+          "when": "view == continueFim.consoleView"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "tsc:check": "tsc -p ./ --noEmit",
+    "test": "vitest run",
+    "esbuild-base": "node scripts/esbuild.js",
+    "esbuild": "npm run esbuild-base -- --sourcemap",
+    "esbuild-watch": "npm run esbuild-base -- --sourcemap --watch",
+    "vscode:prepublish": "npm run esbuild-base -- --minify",
+    "prepackage": "node scripts/prepackage.js",
+    "package": "node scripts/package.js"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "20.x",
+    "@types/vscode": "^1.70.0",
+    "@vscode/vsce": "^2.22.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.3",
+    "vitest": "^3.1.4"
+  },
+  "dependencies": {
+    "core": "file:../../core",
+    "lru-cache": "^11.2.4",
+    "systeminformation": "^5.30.8"
+  }
+}

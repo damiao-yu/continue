@@ -1,0 +1,21 @@
+{
+  "name": "continue-fim",
+  "private": true,
+  "scripts": {
+    "typecheck": "npm --prefix core run tsc:check && npm --prefix gui run tsc:check && npm --prefix extensions/vscode run tsc:check",
+    "test": "npm --prefix core run test && npm --prefix gui run test && npm --prefix extensions/vscode run test",
+    "build": "npm --prefix gui run build && npm --prefix extensions/vscode run esbuild",
+    "package": "npm --prefix extensions/vscode run package",
+    "migrate:fim-config": "node core/scripts/migrate-fim-config.mjs",
+    "format": "prettier --write \"{core,gui,extensions/vscode,packages}/**/*.{js,ts,tsx,json,css,md}\"",
+    "format:check": "prettier --check \"{core,gui,extensions/vscode,packages}/**/*.{js,ts,tsx,json,css,md}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "prettier-plugin-tailwindcss": "^0.6.8",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=20.20.1"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "continue-fim-gui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "tsc:check": "tsc -p ./ --noEmit",
+    "build": "tsc && vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "core": "file:../core",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.5.6",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react-swc": "^3.9.0",
+    "autoprefixer": "^10.4.13",
+    "jsdom": "^25.0.1",
+    "postcss": "^8.4.21",
+    "tailwindcss": "^3.2.7",
+    "typescript": "^5.6.3",
+    "vite": "^6.3.4",
+    "vitest": "^3.1.0"
+  },
+  "engine-strict": true,
+  "engines": {
+    "node": ">=20.20.1"
+  }
+}
