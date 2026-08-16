@@ -2,7 +2,8 @@
   "name": "continue-fim",
   "private": true,
   "scripts": {
-    "typecheck": "npm --prefix core run tsc:check && npm --prefix gui run tsc:check && npm --prefix extensions/vscode run tsc:check",
+    "build:workspace-packages": "npm --prefix packages/config-types run build && npm --prefix packages/fetch run build && npm --prefix packages/llm-info run build && npm --prefix packages/openai-adapters run build",
+    "typecheck": "npm run build:workspace-packages && npm --prefix core run tsc:check && npm --prefix gui run tsc:check && npm --prefix extensions/vscode run tsc:check",
     "test": "npm --prefix core run test && npm --prefix gui run test && npm --prefix extensions/vscode run test",
     "build": "npm --prefix gui run build && npm --prefix extensions/vscode run esbuild",
     "package": "npm --prefix extensions/vscode run package",

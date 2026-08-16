@@ -14,10 +14,11 @@
     "resolveJsonModule": true,
     "isolatedModules": false,
     "noEmitOnError": false,
-    "types": ["node", "jest"],
+    "types": ["node"],
     "outDir": "dist",
     "declaration": true,
     "sourceMap": true
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.vitest.ts", "src/test/**/*"]
 }

@@ -181,6 +181,7 @@
   "dependencies": {
     "core": "file:../../core",
     "lru-cache": "^11.2.4",
-    "systeminformation": "^5.30.8"
+    "systeminformation": "^5.30.8",
+    "uri-js": "^4.4.1"
   }
 }
